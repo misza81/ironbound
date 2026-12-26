@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111014">
+<title>IRONBOUND — Prototyp</title>
+<style>
+:root{color-scheme:dark;--bg:#111014;--panel:#1b181f;--line:#39313d;--gold:#c49a55;--red:#a9323d;--muted:#aaa1ad;--green:#80b78b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#39252a 0,#17141a 45%,var(--bg) 78%);color:#f3edf0;font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{max-width:760px;margin:auto;padding:20px 14px 36px}
+header{text-align:center;margin:8px 0 18px}h1{font-family:Georgia,serif;letter-spacing:.16em;font-size:clamp(25px,6vw,36px);margin:0;color:#e3c18a}header p{margin:6px 0;color:var(--muted);font-size:13px;letter-spacing:.08em}
+.panel{background:linear-gradient(145deg,#211c24,#17151a);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 12px 30px #0005}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+label{font-size:13px;color:var(--muted)}select,button{font:inherit;border-radius:10px;border:1px solid var(--line);padding:11px 13px;background:#28232c;color:#f5edf0}
+button{cursor:pointer;font-weight:650}button.primary{background:linear-gradient(135deg,#79502f,#a8793e);border-color:#c49a55;color:#fff}button:disabled{opacity:.45;cursor:not-allowed}
+.camera{position:relative;background:#09090b;border-radius:13px;overflow:hidden;aspect-ratio:3/4;max-height:62vh;margin-top:12px}
+video,canvas{position:absolute;width:100%;height:100%;inset:0;object-fit:cover;transform:scaleX(-1)}
+canvas{pointer-events:none}
+.cameraHint{position:absolute;inset:auto 10px 10px;background:#09090bcc;border:1px solid #ffffff22;padding:9px 11px;border-radius:9px;font-size:12px;color:#ddd;z-index:2}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stat{background:#100e13;border:1px solid #332c37;border-radius:11px;padding:10px;text-align:center}
+.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{font: bold 25px Georgia,serif;color:#e3c18a}
+.hpbar{height:13px;background:#09080b;border:1px solid #4b353b;border-radius:20px;overflow:hidden;margin:8px 0}
+.hpfill{height:100%;width:100%;background:linear-gradient(90deg,#75232d,#c34b50);transition:width .25s}
+.status{color:var(--gold);font-size:13px;min-height:20px;margin-top:9px}
+.muted{color:var(--muted);font-size:12px;line-height:1.5}
+.pill{display:inline-block;border:1px solid #554638;color:#e6c58e;border-radius:30px;padding:4px 9px;font-size:11px}
+@media(min-width:650px){.camera{aspect-ratio:4/3;max-height:520px}video,canvas{object-fit:contain}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>IRONBOUND</h1><p>THE FIRST TRIAL · PROTOTYP SYSTEMU WALKI</p></header>
+
+<section class="panel">
+ <div class="row">
+  <div><label for="exercise">TRYB ĆWICZENIA</label><br><select id="exercise"><option value="pushup">Pompki klasyczne · 1 DMG</option><option value="dip">Dips na poręczach · 2 DMG</option></select></div>
+  <div class="pill">KAMERA Z PRZODU</div>
+ </div>
+ <div class="camera">
+  <video id="video" playsinline muted></video>
+  <canvas id="overlay"></canvas>
+  <div class="cameraHint" id="cameraHint">Uruchom kamerę i ustaw całe ciało w kadrze.</div>
+ </div>
+ <div class="row" style="margin-top:12px">
+  <button class="primary" id="start">Uruchom kamerę</button>
+  <button id="reset" disabled>Reset walki</button>
+ </div>
+ <div class="status" id="status">Gotowy do rozpoczęcia próby.</div>
+ <p class="muted">Prototyp testowy: kamera działa po udzieleniu zgody. Obraz jest analizowany w przeglądarce i nie jest wysyłany na serwer. Na tym etapie sprawdzamy wykrywanie sylwetki i orientacyjne liczenie ruchu — nie jest to jeszcze certyfikacja poprawnej techniki.</p>
+</section>
+
+<section class="panel">
+ <div class="row"><strong style="font-family:Georgia,serif;color:#e3c18a">THE ASHEN GUARDIAN</strong><span class="pill">BOSS · LVL 1</span></div>
+ <div class="row" style="margin-top:10px"><span class="muted">Życie przeciwnika</span><strong id="hpText">100 / 100 HP</strong></div>
+ <div class="hpbar"><div class="hpfill" id="hpFill"></div></div>
+ <div class="stats">
+  <div class="stat"><small>POWTÓRZENIA</small><strong id="reps">0</strong></div>
+  <div class="stat"><small>OBRAŻENIA</small><strong id="damage">0</strong></div>
+  <div class="stat"><small>OSTATNI KĄT</small><strong id="angle">—</strong></div>
+ </div>
+</section>
+<section class="panel">
+ <strong style="font-family:Georgia,serif;color:#e3c18a">Jak testować</strong>
+ <ol class="muted" style="padding-left:20px">
+  <li>Ustaw telefon stabilnie na wysokości mniej więcej klatki piersiowej.</li>
+  <li>Stań/ustaw się przodem do kamery i sprawdź, czy widać barki, łokcie oraz nadgarstki.</li>
+  <li>Wybierz ćwiczenie. Wykonaj kilka powolnych powtórzeń.</li>
+  <li>Sprawdź, czy punkty na barkach, łokciach i nadgarstkach podążają za ruchem.</li>
+ </ol>
+ <p class="muted">Ważne: przy widoku idealnie z przodu ocena głębokości pompki może być mniej wiarygodna. Najpierw sprawdzimy jakość śledzenia na Twoim ustawieniu, a potem dobierzemy reguły liczenia.</p>
+</section>
+</main>
+<script type="module">
+import { PoseLandmarker, FilesetResolver, DrawingUtils } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+const video=document.querySelector("#video"), canvas=document.querySelector("#overlay"), ctx=canvas.getContext("2d");
+const startBtn=document.querySelector("#start"), resetBtn=document.querySelector("#reset"), statusEl=document.querySelector("#status"), hint=document.querySelector("#cameraHint");
+const repsEl=document.querySelector("#reps"), dmgEl=document.querySelector("#damage"), angleEl=document.querySelector("#angle"), hpText=document.querySelector("#hpText"), hpFill=document.querySelector("#hpFill"), exercise=document.querySelector("#exercise");
+let landmarker=null, stream=null, running=false, lastVideoTime=-1, reps=0, damage=0, hp=100, phase="up", lastRepAt=0, angles=[];
+const modelUrl="https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
+function setStatus(t){statusEl.textContent=t;hint.textContent=t}
+function angle(a,b,c){const ab=[a.x-b.x,a.y-b.y],cb=[c.x-b.x,c.y-b.y];const dot=ab[0]*cb[0]+ab[1]*cb[1];const mag=Math.hypot(...ab)*Math.hypot(...cb);return Math.acos(Math.max(-1,Math.min(1,dot/(mag||1))))*180/Math.PI}
+function updateUI(){
+ repsEl.textContent=reps;dmgEl.textContent=damage;hpText.textContent=`${hp} / 100 HP`;hpFill.style.width=`${hp}%`;
+}
+function reset(){reps=0;damage=0;hp=100;phase="up";lastRepAt=0;angles=[];angleEl.textContent="—";updateUI();setStatus("Walka zresetowana. Wykonaj pełny ruch.");}
+resetBtn.addEventListener("click",reset);
+exercise.addEventListener("change",()=>{phase="up";angles=[];setStatus("Zmieniono ćwiczenie. Wykonaj ruch powoli.");});
+async function init(){
+ setStatus("Ładowanie modelu wykrywania sylwetki…");
+ const vision=await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+ landmarker=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:modelUrl},runningMode:"VIDEO",numPoses:1});
+}
+function visible(p){return p && p.visibility!==undefined ? p.visibility>0.45 : !!p}
+function processPose(result){
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ if(!result.landmarks?.length){setStatus("Nie widzę sylwetki. Odsuń się lub popraw oświetlenie.");return}
+ const p=result.landmarks[0], draw=new DrawingUtils(ctx);
+ draw.drawConnectors(p,PoseLandmarker.POSE_CONNECTIONS,{color:"#b98a53",lineWidth:3});
+ draw.drawLandmarks(p,{color:"#f3d49a",lineWidth:1,radius:4});
+ const ids=[11,12,13,14,15,16];
+ if(!ids.every(i=>visible(p[i]))){setStatus("Widzę sylwetkę, ale nie wszystkie punkty rąk. Ustaw się całkowicie w kadrze.");return}
+ const left=angle(p[11],p[13],p[15]), right=angle(p[12],p[14],p[16]);
+ const a=(left+right)/2;
+ angleEl.textContent=`${Math.round(a)}°`;
+ const now=performance.now();
+ // Wstępne progi do testów; będą kalibrowane na rzeczywistym ustawieniu kamery.
+ if(a<105 && phase==="up"){phase="down";setStatus("Dolna faza ruchu wykryta…");}
+ if(a>155 && phase==="down" && now-lastRepAt>650){
+   phase="up";lastRepAt=now;reps++;
+   const dmg=exercise.value==="dip"?2:1;damage+=dmg;hp=Math.max(0,hp-dmg);updateUI();
+   setStatus(hp===0?"BOSS POKONANY! Próba zakończona.":"Trafienie! +"+dmg+" DMG");
+ }
+ if(phase==="up" && a>105)setStatus("Pozycja górna — rozpocznij opuszczanie.");
+}
+function loop(){
+ if(!running)return;
+ if(video.currentTime!==lastVideoTime){
+  lastVideoTime=video.currentTime;
+  const w=video.videoWidth,h=video.videoHeight;
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+  const result=landmarker.detectForVideo(video,performance.now());
+  processPose(result);
+ }
+ requestAnimationFrame(loop);
+}
+startBtn.addEventListener("click",async()=>{
+ startBtn.disabled=true;
+ try{
+  if(!landmarker)await init();
+  stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:"user",width:{ideal:1280},height:{ideal:720}}});
+  video.srcObject=stream;await video.play();running=true;resetBtn.disabled=false;startBtn.textContent="Kamera aktywna";setStatus("Kamera działa. Ustaw całe ciało w kadrze.");loop();
+ }catch(e){console.error(e);setStatus("Nie udało się uruchomić kamery: "+(e.message||e));startBtn.disabled=false;}
+});
+window.addEventListener("beforeunload",()=>{stream?.getTracks().forEach(t=>t.stop())});
+</script>
+</body></html>
