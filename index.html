@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111014">
-<title>IRONBOUND — Kampania 0.2</title>
+<title>IRONBOUND — Kampania 0.3</title>
 <style>
 :root{color-scheme:dark;--bg:#111014;--panel:#1b181f;--line:#39313d;--gold:#e3c18a;--red:#a9323d;--muted:#aaa1ad;--green:#80b78b}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#39252a 0,#17141a 45%,var(--bg) 78%);color:#f3edf0;font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
@@ -20,13 +20,14 @@ label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px}select,b
 video,canvas{position:absolute;width:100%;height:100%;inset:0;object-fit:contain;transform:scaleX(-1)}canvas{pointer-events:none}
 .cameraHint{position:absolute;inset:auto 8px 8px;background:#09090be5;border:1px solid #ffffff22;padding:9px;border-radius:8px;font-size:13px;color:#ddd;z-index:2;text-align:center}
 .restOverlay{position:absolute;inset:0;z-index:4;background:#0e0b12ed;display:flex;align-items:center;justify-content:center;text-align:center;flex-direction:column;padding:20px;gap:8px}.restOverlay h2{margin:0}.timer{font: bold 55px Georgia,serif;color:var(--gold);font-variant-numeric:tabular-nums}.restOverlay p{margin:0;max-width:300px;line-height:1.4}.restOverlay button{margin-top:5px}
+.passives{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.passives h3{margin:0 0 7px;font: bold 16px Georgia,serif;color:var(--gold)}.skill{display:flex;align-items:flex-start;gap:10px;padding:10px 0;margin:0;color:#f3edf0;border-bottom:1px solid #332c37;cursor:pointer}.skill input{accent-color:#c49a55;width:20px;height:20px;flex-shrink:0;margin:3px 0}.skill b{display:block;color:var(--gold);font-size:14px}.skill small{display:block;color:var(--muted);font-size:12px;margin-top:3px;line-height:1.4}.skillStats{display:flex;gap:10px;justify-content:space-between;font-size:12px;margin-top:7px;color:var(--muted);font-variant-numeric:tabular-nums}.skillStats b{color:var(--gold)}.holdTrack{height:5px;border-radius:4px;background:#302a33;overflow:hidden;margin-top:6px}.holdTrack div{height:100%;background:#c49a55;width:0%}.skillMessage{font-size:12px;color:var(--gold);margin:6px 0 0;min-height:16px}
 [hidden]{display:none!important}.series{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:12px 0}.series div{padding:9px 3px;text-align:center;background:#100e13;border:1px solid var(--line);border-radius:8px;font-size:12px;color:var(--muted)}.series b{display:block;font-size:18px;color:var(--gold);margin-top:3px}.series .current{border-color:var(--gold)}.series .done{border-color:var(--green);color:var(--green)}.series .done b{color:var(--green)}
 .status{font-size:13px;color:var(--gold);margin:8px 0;min-height:18px}a{color:var(--gold)}.live #setup,.live header,.live #details{display:none}.live main{padding-top:max(6px,env(safe-area-inset-top))}.live .arena{margin-top:0}.live .camera{height:min(46dvh,420px);aspect-ratio:auto}.live .hud{padding:8px 12px}.live .hud h2{font-size:18px}.live .actions button{padding:8px}.live .panel{margin:8px 0;padding:9px}.live .series{margin:5px 0}.live #progressText{margin:6px 0}
 @media(min-width:650px){.camera{aspect-ratio:4/3;max-height:420px}}
 </style>
 </head>
 <body><main>
-<header><h1>IRONBOUND</h1><p>Kampania · Droga do 30 pompek · v0.2</p></header>
+<header><h1>IRONBOUND</h1><p>Kampania · Droga do 30 pompek · v0.3</p></header>
 <section class="panel" id="setup">
  <h2>Wybierz wyprawę</h2>
  <div class="fields">
@@ -35,6 +36,12 @@ video,canvas{position:absolute;width:100%;height:100%;inset:0;object-fit:contain
   <div><label for="day">Dzień treningowy</label><select id="day"></select></div>
  </div>
  <p class="muted" id="variant">Wybierz poziom zgodny ze swoim wynikiem testu, nie z docelowym rekordem.</p>
+ <div class="passives">
+  <h3>Pasywy</h3>
+  <label class="skill"><input id="holdSkill" type="checkbox" checked><span><b>Żelazna Wola</b><small>3 sekundy w dolnej pozycji klasycznej pompki = +1 DMG. Maksymalnie raz na cykl ruchu.</small></span></label>
+  <label class="skill"><input id="overflowSkill" type="checkbox" checked><span><b>Furia</b><small>Każde powtórzenie powyżej celu serii zadaje 2× zwykłe DMG. Zakończenie serii przyciskiem, gdy osiągniesz cel.</small></span></label>
+  <p class="muted">Bonusy nie zastępują powtórzeń. Nadwyżka DMG jest statystyką, nie przechodzi na następne starcie. Dodatkowe powtórzenia są opcjonalne.</p>
+ </div>
  <div class="series" id="preview"></div>
  <p class="muted" id="dayNote"></p>
  <button class="primary" id="start" style="width:100%">Uruchom kamerę i rozpocznij</button>
@@ -51,6 +58,9 @@ video,canvas{position:absolute;width:100%;height:100%;inset:0;object-fit:contain
    <div class="stat"><small>SERIA</small><strong id="reps">0</strong></div>
    <div class="stat"><small>DZIŚ ŁĄCZNIE</small><strong id="total">0</strong></div>
   </div>
+  <div class="skillStats"><span>Seria DMG: <b id="seriesDamage">0</b></span><span>Bonus: <b id="bonusDamage">0</b></span><span>Dziś DMG: <b id="totalDamage">0</b></span></div>
+  <div id="holdHUD" hidden><div class="skillStats"><span>Żelazna Wola</span><b id="holdText">0,0 / 3 s</b></div><div class="holdTrack"><div id="holdFill"></div></div></div>
+  <div class="skillMessage" id="skillMessage" aria-live="polite"></div>
  </div>
  <div class="camera">
   <video id="video" playsinline muted></video><canvas id="overlay"></canvas>
@@ -72,7 +82,7 @@ video,canvas{position:absolute;width:100%;height:100%;inset:0;object-fit:contain
 </section>
 <section class="panel" id="details">
  <h2>Zasady kampanii</h2>
- <p class="muted">Pięć serii to pięć starć. Pierwsi czterej przeciwnicy mają HP równe celowi serii. Finałowy boss reprezentuje minimum ostatniej serii; po pokonaniu możesz bez dodatkowego celu zakończyć trening lub dobrowolnie kontynuować powtórzenia, jeśli czujesz się komfortowo. Nie musisz ćwiczyć do upadku.</p>
+ <p class="muted">Pięć serii to pięć starć. Pierwsi czterej przeciwnicy mają HP równe celowi serii. Finałowy boss reprezentuje minimum ostatniej serii; po pokonaniu możesz bez dodatkowego celu zakończyć trening lub dobrowolnie kontynuować powtórzenia, jeśli czujesz się komfortowo. Nie musisz ćwiczyć do upadku. Przy włączonej Furii możesz zakończyć każdą serię przyciskiem od razu po osiągnięciu jej celu. Żelazna Wola obniża HP, ale licznik celu nadal wymaga rzeczywistych powtórzeń.</p>
  <p class="muted">Program klasycznych pompek: <a href="https://www.100pompek.pl/zasady-programu" target="_blank" rel="noopener">100pompek.pl</a>. Dni treningowe nie są dniami kalendarzowymi. Odpoczywaj przynajmniej dzień między treningami, a po 3. i 6. dniu co najmniej dwa. Po cyklu wybierz poziom ponownie na podstawie aktualnego testu.</p>
  <p class="muted">Dipsy to oddzielny wariant gry, nie zamiennik programu klasycznych pompek. Pamiętaj, że kamera z przodu nie gwarantuje prawidłowej techniki. Zakończ ćwiczenie, jeśli odczuwasz ból lub nie możesz utrzymać techniki. Obraz analizowany jest lokalnie, model pobierany z internetu.</p>
 </section>
@@ -91,19 +101,42 @@ const exercise=$("exercise"),level=$("level"),day=$("day"),video=$("video"),canv
 const KEY="ironbound-campaign-v2";
 let db={sessions:{},selection:{exercise:"pushup",level:0,day:0}};
 try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved?.sessions&&saved?.selection)db=saved}catch{}
+let holdStart=null, holdLast=null, holdAwarded=false;
 let state, running=false, loading=false, stream=null, landmarker=null, PoseLandmarker, DrawingUtils, lastVideoTime=-1, phase="wait",lastRepAt=0, wakeLock=null, loopId=0, wakePending=false;
 const plan=()=>PLANS[+level.value][+day.value];
 const dmg=()=>exercise.value==="dip"?2:1;
 const key=()=>[exercise.value,level.value,day.value].join(":");
-const blank=()=>({round:0,reps:[0,0,0,0,0],restUntil:0,done:false,finishedAt:0});
-function save(){db.sessions[key()]=state;db.selection={exercise:exercise.value,level:+level.value,day:+day.value};try{localStorage.setItem(KEY,JSON.stringify(db))}catch{$("battleNote").textContent="Pamięć lokalna niedostępna — postęp może nie zostać zapisany."}}
-function readState(){state=db.sessions[key()]||blank();phase="wait";lastRepAt=0;save();render()}
+const holdSkill=$("holdSkill"),overflowSkill=$("overflowSkill");
+db.skills={hold:db.skills?.hold!==false,overflow:db.skills?.overflow!==false};
+holdSkill.checked=db.skills.hold;overflowSkill.checked=db.skills.overflow;
+const holdEnabled=()=>holdSkill.checked&&exercise.value==="pushup";
+const blank=()=>({round:0,reps:[0,0,0,0,0],damage:[0,0,0,0,0],bonus:[0,0,0,0,0],restUntil:0,done:false,finishedAt:0});
+function save(){db.skills={hold:holdSkill.checked,overflow:overflowSkill.checked};db.sessions[key()]=state;db.selection={exercise:exercise.value,level:+level.value,day:+day.value};try{localStorage.setItem(KEY,JSON.stringify(db))}catch{$("battleNote").textContent="Pamięć lokalna niedostępna — postęp może nie zostać zapisany."}}
+function readState(){state=db.sessions[key()]||blank();
+ if(!Array.isArray(state.damage))state.damage=state.reps.map(n=>n*dmg());
+ if(!Array.isArray(state.bonus))state.bonus=[0,0,0,0,0];
+ phase="wait";lastRepAt=0;resetHold(true);$("skillMessage").textContent="";save();render()}
 function makeDays(preferred){day.textContent="";for(let i=0;i<6;i++){const o=document.createElement("option");o.value=i;o.textContent="Dzień "+(i+1)+(db.sessions[[exercise.value,level.value,i].join(":")]?.done?" ✓":"");day.append(o)}day.value=String(Math.max(0,Math.min(5,preferred)))}
 function target(i=state.round){return Math.ceil(plan()[i]/dmg())}
-function hp(){return Math.max(0,plan()[state.round]-state.reps[state.round]*dmg())}
+function hp(){return Math.max(0,plan()[state.round]-state.damage[state.round])}
+function goalMet(){return state.reps[state.round]>=target()}
+function totalDamage(){return state.damage.reduce((a,b)=>a+b,0)}
+function resetHold(full=false){holdStart=null;holdLast=null;if(full)holdAwarded=false;drawHold(holdAwarded?3000:0)}
+function drawHold(ms){const n=Math.max(0,Math.min(ms,3000));$("holdFill").style.width=(n/30)+"%";$("holdText").textContent=(n/1000).toFixed(1).replace(".",",")+" / 3 s"}
+function holdTick(a,now){
+ if(!holdEnabled()||phase!=="down"||holdAwarded)return;
+ if(a>=105){resetHold();return}
+ if(holdLast===null||now-holdLast>700)holdStart=now;
+ holdLast=now;const elapsed=now-holdStart;drawHold(elapsed);
+ if(elapsed>=3000){
+   holdAwarded=true;state.damage[state.round]++;state.bonus[state.round]++;
+   $("skillMessage").textContent="Żelazna Wola · +1 DMG";
+   status("Żelazna Wola: +1 DMG. Wróć do góry.");save();render();
+ }
+}
 function total(){return state.reps.reduce((a,b)=>a+b,0)}
 function restSeconds(){return [60,90,120][+day.value%3]}
-function cells(container,progress){container.replaceChildren();plan().forEach((n,i)=>{const box=document.createElement("div");if(progress){if(state.done||i<state.round||(i===state.round&&hp()===0))box.className="done";else if(i===state.round)box.className="current"}const title=document.createElement("span");title.textContent=i===4?"Boss":"Seria "+(i+1);const value=document.createElement("b");value.textContent=(i===4?"≥":"")+Math.ceil(n/dmg());box.append(title,value);container.append(box)})}
+function cells(container,progress){container.replaceChildren();plan().forEach((n,i)=>{const box=document.createElement("div");if(progress){if(state.done||i<state.round||(i===state.round&&goalMet()))box.className="done";else if(i===state.round)box.className="current"}const title=document.createElement("span");title.textContent=i===4?"Boss":"Seria "+(i+1);const value=document.createElement("b");value.textContent=(i===4?"≥":"")+Math.ceil(n/dmg());box.append(title,value);container.append(box)})}
 function setupNote(){const last=+day.value>0?db.sessions[[exercise.value,level.value,+day.value-1].join(":")]:null;let msg="Przerwa między seriami: "+restSeconds()+" s. "+((+day.value%3===2)?"Po tym dniu: co najmniej 2 dni odpoczynku.":"Po tym dniu: co najmniej 1 dzień odpoczynku.");if(last?.finishedAt){const days=(+day.value%3===0?2:1);const prev=new Date(last.finishedAt);prev.setHours(0,0,0,0);prev.setDate(prev.getDate()+days+1);if(Date.now()<prev.getTime())msg+=" Poprzedni trening ukończony niedawno. Rozważ kolejny od "+prev.toLocaleDateString("pl-PL")+"."}if(state.done)msg+=" Ten dzień został ukończony; wybierz kolejny lub zresetuj dzień.";return msg}
 function render(){
  const i=state.round,H=plan()[i],left=hp();
@@ -111,15 +144,19 @@ function render(){
  $("enemy").textContent=ENEMIES[i];
  $("modeLabel").textContent=dmg()+" DMG / powt.";
  $("hpText").textContent=left+" / "+H+" HP";$("hpFill").style.width=(left/H*100)+"%";$("hpBar").setAttribute("aria-valuemax",H);$("hpBar").setAttribute("aria-valuenow",left);
- $("remaining").textContent=Math.ceil(left/dmg());$("reps").textContent=state.reps[i];$("total").textContent=total();
- $("progressText").textContent="Dzień "+(+day.value+1)+" · "+(state.done?5:i+(left===0?1:0))+"/5 serii";
+ $("remaining").textContent=Math.max(0,target()-state.reps[i]);
+ $("seriesDamage").textContent=state.damage[i];$("bonusDamage").textContent="+"+state.bonus[i];$("totalDamage").textContent=totalDamage();
+ holdSkill.disabled=exercise.value==="dip"||loading||running;overflowSkill.disabled=loading||running;
+ $("holdHUD").hidden=!holdEnabled()||!running;$("reps").textContent=state.reps[i];$("total").textContent=total();
+ $("progressText").textContent="Dzień "+(+day.value+1)+" · "+(state.done?5:i+(goalMet()?1:0))+"/5 serii";
  $("variant").textContent=exercise.value==="dip"?"Tryb alternatywny: każde powtórzenie zadaje 2 DMG, więc potrzeba mniej powtórzeń. Zapis oddzielny od klasycznych pompek.":"Wybierz poziom zgodny ze swoim wynikiem testu, nie z docelowym rekordem.";
  $("dayNote").textContent=setupNote();
  cells($("preview"),false);cells($("seriesProgress"),true);
- $("finish").hidden=!(running&&i===4&&left===0&&!state.done);
+ $("finish").hidden=!(running&&goalMet()&&!state.done&&!state.restUntil);
+ $("finish").textContent=i===4?"Zakończ trening":"Zakończ serię i odpocznij";
  $("stop").hidden=!running;$("reset").hidden=running||loading;
  $("start").disabled=loading||state.done;
- $("battleNote").textContent=i===4?"Boss: minimum serii. Po zwycięstwie zakończ, kiedy chcesz.":"Po pokonaniu przeciwnika rozpoczyna się przerwa.";
+ $("battleNote").textContent=goalMet()?"Cel serii osiągnięty. Możesz zakończyć — dodatkowe powtórzenia nie są wymagane.":(left===0?"Przeciwnik pokonany. Bonus nie zastępuje powtórzeń z planu.":"Cel serii: "+target()+" rzeczywistych powtórzeń.");
  updateInterlude();
 }
 function updateInterlude(){
@@ -132,33 +169,45 @@ function updateInterlude(){
  $("interText").textContent=secs?"Odpoczynek · następny: "+ENEMIES[state.round+1]:"Możesz odpoczywać dalej lub rozpocząć kolejne starcie.";
  $("continueBtn").textContent="Następny przeciwnik";$("continueBtn").disabled=secs>0;
 }
-function advance(){if(state.done){stopCamera();return}if(!state.restUntil||Date.now()<state.restUntil)return;state.round++;state.restUntil=0;phase="wait";lastRepAt=0;save();render();status("Gotowy na kolejne starcie. Zacznij w pozycji górnej.")}
+function advance(){if(state.done){stopCamera();return}if(!state.restUntil||Date.now()<state.restUntil)return;state.round++;state.restUntil=0;phase="wait";lastRepAt=0;resetHold(true);$("skillMessage").textContent="";save();render();status("Gotowy na kolejne starcie. Zacznij w pozycji górnej.")}
+function startRest(){state.restUntil=Date.now()+restSeconds()*1000;phase="wait";resetHold(true);status("Seria ukończona. Odpoczynek.");save();render()}
 function hit(){
  if(!running||state.done||state.restUntil)return;
- const previous=hp();state.reps[state.round]++;
- if(hp()===0&&previous>0&&state.round<4){state.restUntil=Date.now()+restSeconds()*1000;phase="wait";status("Przeciwnik pokonany!")}
- else if(hp()===0&&state.round===4){status("Boss pokonany! Możesz zakończyć trening.")}
- else status("Trafienie! +"+dmg()+" DMG");
+ const extra=state.reps[state.round]>=target()&&overflowSkill.checked;
+ const amount=dmg()*(extra?2:1);
+ state.reps[state.round]++;
+ state.damage[state.round]+=amount;
+ if(extra){state.bonus[state.round]+=dmg();$("skillMessage").textContent="Furia · "+amount+" DMG (×2)"}
+ else if(!holdAwarded)$("skillMessage").textContent="";
+ if(goalMet()){
+   if(state.round<4&&!overflowSkill.checked){startRest();return}
+   status(extra?"Furia! +"+amount+" DMG. Cel osiągnięty.":"Cel serii osiągnięty — możesz zakończyć.");
+ }else status("Trafienie! +"+amount+" DMG");
  save();render();
 }
-function finishDay(){if(state.round!==4||hp()>0||state.done)return;state.done=true;state.finishedAt=Date.now();save();makeDays(+day.value);render()}
+function finishDay(){
+ if(!running||!goalMet()||state.done||state.restUntil)return;
+ if(state.round<4){startRest();return}
+ state.done=true;state.finishedAt=Date.now();phase="wait";resetHold(true);save();makeDays(+day.value);render()
+}
 function status(t){$("cameraHint").textContent=t}
 function angle(a,b,c){const ab=[a.x-b.x,a.y-b.y],cb=[c.x-b.x,c.y-b.y];const dot=ab[0]*cb[0]+ab[1]*cb[1];const mag=Math.hypot(...ab)*Math.hypot(...cb);return Math.acos(Math.max(-1,Math.min(1,dot/(mag||1))))*180/Math.PI}
 function visible(p){return p&&p.visibility!==undefined?p.visibility>0.45:!!p}
 function processPose(result){
  ctx.clearRect(0,0,canvas.width,canvas.height);
- if(!result.landmarks?.length){phase="wait";if(!state.restUntil&&!state.done)status("Nie widzę sylwetki. Popraw kadr lub światło.");return}
+ if(!result.landmarks?.length){phase="wait";resetHold(true);if(!state.restUntil&&!state.done)status("Nie widzę sylwetki. Popraw kadr lub światło.");return}
  const p=result.landmarks[0],draw=new DrawingUtils(ctx);
  draw.drawConnectors(p,PoseLandmarker.POSE_CONNECTIONS,{color:"#b98a53",lineWidth:3});
  draw.drawLandmarks(p,{color:"#f3d49a",lineWidth:1,radius:4});
  if(state.restUntil||state.done)return;
- if(![11,12,13,14,15,16].every(i=>visible(p[i]))){phase="wait";status("Pokaż barki, łokcie i nadgarstki.");return}
+ if(![11,12,13,14,15,16].every(i=>visible(p[i]))){phase="wait";resetHold(true);status("Pokaż barki, łokcie i nadgarstki.");return}
  const a=(angle(p[11],p[13],p[15])+angle(p[12],p[14],p[16]))/2;
  $("angle").textContent=Math.round(a)+"°";const now=performance.now();
  // Zachowane progi kątowe z działającego prototypu.
- if(phase==="wait"){if(a>155){phase="up";status("Pozycja górna — gotowy.")}return}
- if(a<105&&phase==="up"){phase="down";status("Dolna faza — wróć do góry.")}
- if(a>155&&phase==="down"&&now-lastRepAt>650){phase="up";lastRepAt=now;hit()}
+ if(phase==="wait"){if(a>155){phase="up";resetHold(true);status("Pozycja górna — gotowy.")}return}
+ if(a<105&&phase==="up"){phase="down";resetHold(true);status("Dolna faza — wróć do góry.")}
+ holdTick(a,now);
+ if(a>155&&phase==="down"&&now-lastRepAt>650){phase="up";lastRepAt=now;hit();resetHold(true)}
 }
 async function requestWake(){if(!running||wakeLock||wakePending||!navigator.wakeLock)return;wakePending=true;try{const lock=await navigator.wakeLock.request("screen");if(!running){await lock.release();return}wakeLock=lock;lock.addEventListener("release",()=>{if(wakeLock===lock)wakeLock=null})}catch{}finally{wakePending=false}}
 async function init(){
@@ -171,16 +220,18 @@ async function init(){
 function loop(){if(!running)return;try{if(video.readyState>=2&&video.currentTime!==lastVideoTime){lastVideoTime=video.currentTime;if(canvas.width!==video.videoWidth||canvas.height!==video.videoHeight){canvas.width=video.videoWidth;canvas.height=video.videoHeight}processPose(landmarker.detectForVideo(video,performance.now()))}}catch(e){stopCamera();$("setupStatus").textContent="Błąd wykrywania sylwetki: "+(e.message||e);return}loopId=requestAnimationFrame(loop)}
 async function startCamera(){
  if(running||loading||state.done)return;loading=true;render();[exercise,level,day].forEach(e=>e.disabled=true);$("setupStatus").textContent="Ładowanie wykrywania sylwetki…";
- try{if(!navigator.mediaDevices?.getUserMedia)throw Error("Kamera wymaga HTTPS i obsługiwanej przeglądarki.");await init();stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:"user",width:{ideal:1280},height:{ideal:720}}});video.srcObject=stream;await video.play();running=true;phase="wait";lastVideoTime=-1;lastRepAt=0;document.body.classList.add("live");window.scrollTo(0,0);status("Kamera działa — zacznij w pozycji górnej.");$("setupStatus").textContent="";requestWake();loop()}
+ try{if(!navigator.mediaDevices?.getUserMedia)throw Error("Kamera wymaga HTTPS i obsługiwanej przeglądarki.");await init();stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:"user",width:{ideal:1280},height:{ideal:720}}});video.srcObject=stream;await video.play();running=true;phase="wait";resetHold(true);lastVideoTime=-1;lastRepAt=0;document.body.classList.add("live");window.scrollTo(0,0);status("Kamera działa — zacznij w pozycji górnej.");$("setupStatus").textContent="";requestWake();loop()}
  catch(e){stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;$("setupStatus").textContent="Nie udało się uruchomić kamery: "+(e.message||e);[exercise,level,day].forEach(el=>el.disabled=false)}
  finally{loading=false;render()}
 }
-function stopCamera(){running=false;cancelAnimationFrame(loopId);stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;ctx.clearRect(0,0,canvas.width,canvas.height);if(wakeLock){const lock=wakeLock;wakeLock=null;lock.release().catch(()=>{})}document.body.classList.remove("live");[exercise,level,day].forEach(e=>e.disabled=false);phase="wait";save();render();status("Kamera wyłączona. Postęp zachowany.");window.scrollTo(0,0)}
+function stopCamera(){running=false;cancelAnimationFrame(loopId);stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;ctx.clearRect(0,0,canvas.width,canvas.height);if(wakeLock){const lock=wakeLock;wakeLock=null;lock.release().catch(()=>{})}document.body.classList.remove("live");[exercise,level,day].forEach(e=>e.disabled=false);phase="wait";resetHold(true);save();render();status("Kamera wyłączona. Postęp zachowany.");window.scrollTo(0,0)}
 function selectMode(){makeDays(0);readState()}
 exercise.addEventListener("change",selectMode);level.addEventListener("change",selectMode);day.addEventListener("change",readState);
+holdSkill.addEventListener("change",()=>{resetHold(true);save();render()});
+overflowSkill.addEventListener("change",()=>{save();render()});
 $("start").addEventListener("click",startCamera);$("continueBtn").addEventListener("click",advance);$("finish").addEventListener("click",finishDay);$("stop").addEventListener("click",stopCamera);
 $("reset").addEventListener("click",()=>{if(confirm("Usunąć postęp tylko tego dnia?")){state=blank();save();makeDays(+day.value);render()}});
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")requestWake();else phase="wait"});window.addEventListener("pagehide",()=>{if(running)stopCamera()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")requestWake();else{phase="wait";resetHold(true)}});window.addEventListener("pagehide",()=>{if(running)stopCamera()});
 setInterval(updateInterlude,250);
 exercise.value=db.selection.exercise==="dip"?"dip":"pushup";level.value=String(Math.max(0,Math.min(4,Number(db.selection.level)||0)));makeDays(Number(db.selection.day)||0);readState();
 </script></body></html>
