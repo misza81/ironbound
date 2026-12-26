@@ -2,137 +2,185 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111014">
-<title>IRONBOUND — Prototyp</title>
+<title>IRONBOUND — Kampania 0.2</title>
 <style>
-:root{color-scheme:dark;--bg:#111014;--panel:#1b181f;--line:#39313d;--gold:#c49a55;--red:#a9323d;--muted:#aaa1ad;--green:#80b78b}
+:root{color-scheme:dark;--bg:#111014;--panel:#1b181f;--line:#39313d;--gold:#e3c18a;--red:#a9323d;--muted:#aaa1ad;--green:#80b78b}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#39252a 0,#17141a 45%,var(--bg) 78%);color:#f3edf0;font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
-main{max-width:760px;margin:auto;padding:20px 14px 36px}
-header{text-align:center;margin:8px 0 18px}h1{font-family:Georgia,serif;letter-spacing:.16em;font-size:clamp(25px,6vw,36px);margin:0;color:#e3c18a}header p{margin:6px 0;color:var(--muted);font-size:13px;letter-spacing:.08em}
-.panel{background:linear-gradient(145deg,#211c24,#17151a);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 12px 30px #0005}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-label{font-size:13px;color:var(--muted)}select,button{font:inherit;border-radius:10px;border:1px solid var(--line);padding:11px 13px;background:#28232c;color:#f5edf0}
-button{cursor:pointer;font-weight:650}button.primary{background:linear-gradient(135deg,#79502f,#a8793e);border-color:#c49a55;color:#fff}button:disabled{opacity:.45;cursor:not-allowed}
-.camera{position:relative;background:#09090b;border-radius:13px;overflow:hidden;aspect-ratio:3/4;max-height:62vh;margin-top:12px}
-video,canvas{position:absolute;width:100%;height:100%;inset:0;object-fit:cover;transform:scaleX(-1)}
-canvas{pointer-events:none}
-.cameraHint{position:absolute;inset:auto 10px 10px;background:#09090bcc;border:1px solid #ffffff22;padding:9px 11px;border-radius:9px;font-size:12px;color:#ddd;z-index:2}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-.stat{background:#100e13;border:1px solid #332c37;border-radius:11px;padding:10px;text-align:center}
-.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{font: bold 25px Georgia,serif;color:#e3c18a}
-.hpbar{height:13px;background:#09080b;border:1px solid #4b353b;border-radius:20px;overflow:hidden;margin:8px 0}
-.hpfill{height:100%;width:100%;background:linear-gradient(90deg,#75232d,#c34b50);transition:width .25s}
-.status{color:var(--gold);font-size:13px;min-height:20px;margin-top:9px}
-.muted{color:var(--muted);font-size:12px;line-height:1.5}
-.pill{display:inline-block;border:1px solid #554638;color:#e6c58e;border-radius:30px;padding:4px 9px;font-size:11px}
-@media(min-width:650px){.camera{aspect-ratio:4/3;max-height:520px}video,canvas{object-fit:contain}}
+main{max-width:660px;margin:auto;padding:12px 12px 30px}header{margin:5px 0 15px;text-align:center}h1{font-family:Georgia,serif;letter-spacing:.16em;font-size:29px;margin:0;color:var(--gold)}header p{margin:4px;color:var(--muted);font-size:12px}
+h2{font: bold 19px Georgia,serif;color:var(--gold);margin:0 0 12px}.panel{background:linear-gradient(145deg,#211c24,#17151a);border:1px solid var(--line);border-radius:14px;padding:13px;margin:10px 0}
+label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px}select,button{font:inherit;border-radius:9px;border:1px solid var(--line);padding:11px 12px;background:#28232c;color:#f5edf0;min-height:44px}select{width:100%}button{font-weight:650;cursor:pointer}button.primary{background:#79502f;border-color:#c49a55;color:#fff}button:disabled{opacity:.42;cursor:not-allowed}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field-wide{grid-column:1/-1}.muted{color:var(--muted);font-size:12px;line-height:1.55}.row{display:flex;align-items:center;justify-content:space-between;gap:8px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.actions button{flex:1}
+.arena{position:relative;margin:8px 0;border:1px solid #554638;border-radius:15px;overflow:hidden;background:#100e13}
+.hud{background:linear-gradient(120deg,#241a20,#120f14);padding:12px 13px;border-bottom:1px solid #654047}
+.hud small{color:var(--muted);font-size:12px}.hud h2{margin:4px 0 8px;font-size:20px}.health{font-size:23px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}.hpbar{height:20px;background:#080709;border:1px solid #654047;border-radius:6px;overflow:hidden;margin:6px 0 9px}.hpfill{height:100%;width:100%;background:linear-gradient(90deg,#75232d,#df5d59);transition:width .2s}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center}.stat{background:#100e13;padding:7px 3px;border:1px solid #332c37;border-radius:8px}.stat small{display:block;font-size:11px}.stat strong{font: bold 26px Georgia,serif;color:var(--gold)}.stat:first-child strong{color:#fff;font-size:32px}
+.camera{position:relative;background:#09090b;overflow:hidden;aspect-ratio:3/4;max-height:48dvh}
+video,canvas{position:absolute;width:100%;height:100%;inset:0;object-fit:contain;transform:scaleX(-1)}canvas{pointer-events:none}
+.cameraHint{position:absolute;inset:auto 8px 8px;background:#09090be5;border:1px solid #ffffff22;padding:9px;border-radius:8px;font-size:13px;color:#ddd;z-index:2;text-align:center}
+.restOverlay{position:absolute;inset:0;z-index:4;background:#0e0b12ed;display:flex;align-items:center;justify-content:center;text-align:center;flex-direction:column;padding:20px;gap:8px}.restOverlay h2{margin:0}.timer{font: bold 55px Georgia,serif;color:var(--gold);font-variant-numeric:tabular-nums}.restOverlay p{margin:0;max-width:300px;line-height:1.4}.restOverlay button{margin-top:5px}
+[hidden]{display:none!important}.series{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:12px 0}.series div{padding:9px 3px;text-align:center;background:#100e13;border:1px solid var(--line);border-radius:8px;font-size:12px;color:var(--muted)}.series b{display:block;font-size:18px;color:var(--gold);margin-top:3px}.series .current{border-color:var(--gold)}.series .done{border-color:var(--green);color:var(--green)}.series .done b{color:var(--green)}
+.status{font-size:13px;color:var(--gold);margin:8px 0;min-height:18px}a{color:var(--gold)}.live #setup,.live header,.live #details{display:none}.live main{padding-top:max(6px,env(safe-area-inset-top))}.live .arena{margin-top:0}.live .camera{height:min(46dvh,420px);aspect-ratio:auto}.live .hud{padding:8px 12px}.live .hud h2{font-size:18px}.live .actions button{padding:8px}.live .panel{margin:8px 0;padding:9px}.live .series{margin:5px 0}.live #progressText{margin:6px 0}
+@media(min-width:650px){.camera{aspect-ratio:4/3;max-height:420px}}
 </style>
 </head>
-<body>
-<main>
-<header><h1>IRONBOUND</h1><p>THE FIRST TRIAL · PROTOTYP SYSTEMU WALKI</p></header>
-
-<section class="panel">
- <div class="row">
-  <div><label for="exercise">TRYB ĆWICZENIA</label><br><select id="exercise"><option value="pushup">Pompki klasyczne · 1 DMG</option><option value="dip">Dips na poręczach · 2 DMG</option></select></div>
-  <div class="pill">KAMERA Z PRZODU</div>
+<body><main>
+<header><h1>IRONBOUND</h1><p>Kampania · Droga do 30 pompek · v0.2</p></header>
+<section class="panel" id="setup">
+ <h2>Wybierz wyprawę</h2>
+ <div class="fields">
+  <div class="field-wide"><label for="exercise">Ćwiczenie</label><select id="exercise"><option value="pushup">Pompki klasyczne · 1 DMG</option><option value="dip">Dips na poręczach · 2 DMG</option></select></div>
+  <div><label for="level">Wynik testu (powtórzenia)</label><select id="level"><option value="0">0–5</option><option value="1">6–10</option><option value="2">11–20</option><option value="3">21–25</option><option value="4">26–30</option></select></div>
+  <div><label for="day">Dzień treningowy</label><select id="day"></select></div>
+ </div>
+ <p class="muted" id="variant">Wybierz poziom zgodny ze swoim wynikiem testu, nie z docelowym rekordem.</p>
+ <div class="series" id="preview"></div>
+ <p class="muted" id="dayNote"></p>
+ <button class="primary" id="start" style="width:100%">Uruchom kamerę i rozpocznij</button>
+ <div class="status" id="setupStatus" role="status"></div>
+</section>
+<section class="arena">
+ <div class="hud">
+  <div class="row"><small id="round">SERIA 1 / 5</small><small id="modeLabel">1 DMG / powt.</small></div>
+  <h2 id="enemy">Popielaty strażnik</h2>
+  <div class="row"><small>ŻYCIE PRZECIWNIKA</small><span class="health" id="hpText">2 / 2 HP</span></div>
+  <div class="hpbar" role="progressbar" aria-label="Życie przeciwnika" id="hpBar" aria-valuemin="0"><div class="hpfill" id="hpFill"></div></div>
+  <div class="stats">
+   <div class="stat"><small>POZOSTAŁO POWT.</small><strong id="remaining">2</strong></div>
+   <div class="stat"><small>SERIA</small><strong id="reps">0</strong></div>
+   <div class="stat"><small>DZIŚ ŁĄCZNIE</small><strong id="total">0</strong></div>
+  </div>
  </div>
  <div class="camera">
-  <video id="video" playsinline muted></video>
-  <canvas id="overlay"></canvas>
-  <div class="cameraHint" id="cameraHint">Uruchom kamerę i ustaw całe ciało w kadrze.</div>
- </div>
- <div class="row" style="margin-top:12px">
-  <button class="primary" id="start">Uruchom kamerę</button>
-  <button id="reset" disabled>Reset walki</button>
- </div>
- <div class="status" id="status">Gotowy do rozpoczęcia próby.</div>
- <p class="muted">Prototyp testowy: kamera działa po udzieleniu zgody. Obraz jest analizowany w przeglądarce i nie jest wysyłany na serwer. Na tym etapie sprawdzamy wykrywanie sylwetki i orientacyjne liczenie ruchu — nie jest to jeszcze certyfikacja poprawnej techniki.</p>
-</section>
-
-<section class="panel">
- <div class="row"><strong style="font-family:Georgia,serif;color:#e3c18a">THE ASHEN GUARDIAN</strong><span class="pill">BOSS · LVL 1</span></div>
- <div class="row" style="margin-top:10px"><span class="muted">Życie przeciwnika</span><strong id="hpText">100 / 100 HP</strong></div>
- <div class="hpbar"><div class="hpfill" id="hpFill"></div></div>
- <div class="stats">
-  <div class="stat"><small>POWTÓRZENIA</small><strong id="reps">0</strong></div>
-  <div class="stat"><small>OBRAŻENIA</small><strong id="damage">0</strong></div>
-  <div class="stat"><small>OSTATNI KĄT</small><strong id="angle">—</strong></div>
+  <video id="video" playsinline muted></video><canvas id="overlay"></canvas>
+  <div class="cameraHint" id="cameraHint">Ustaw telefon przed sobą.</div>
+  <div class="restOverlay" id="interlude" hidden>
+   <h2 id="interTitle"></h2><div class="timer" id="timer"></div><p id="interText"></p><button class="primary" id="continueBtn"></button>
+  </div>
  </div>
 </section>
-<section class="panel">
- <strong style="font-family:Georgia,serif;color:#e3c18a">Jak testować</strong>
- <ol class="muted" style="padding-left:20px">
-  <li>Ustaw telefon stabilnie na wysokości mniej więcej klatki piersiowej.</li>
-  <li>Stań/ustaw się przodem do kamery i sprawdź, czy widać barki, łokcie oraz nadgarstki.</li>
-  <li>Wybierz ćwiczenie. Wykonaj kilka powolnych powtórzeń.</li>
-  <li>Sprawdź, czy punkty na barkach, łokciach i nadgarstkach podążają za ruchem.</li>
- </ol>
- <p class="muted">Ważne: przy widoku idealnie z przodu ocena głębokości pompki może być mniej wiarygodna. Najpierw sprawdzimy jakość śledzenia na Twoim ustawieniu, a potem dobierzemy reguły liczenia.</p>
+<section class="panel" id="battleControls">
+ <div class="series" id="seriesProgress"></div>
+ <div class="row"><span id="progressText" class="muted">Dzień 1 · 0/5 serii</span><span class="muted">Kąt: <b id="angle">—</b></span></div>
+ <div class="actions">
+  <button id="finish" class="primary" hidden>Zakończ trening</button>
+  <button id="stop" hidden>Przerwij / zapisz</button>
+  <button id="reset">Reset dnia</button>
+ </div>
+ <p id="battleNote" class="muted" style="margin:6px 0 0"></p>
+</section>
+<section class="panel" id="details">
+ <h2>Zasady kampanii</h2>
+ <p class="muted">Pięć serii to pięć starć. Pierwsi czterej przeciwnicy mają HP równe celowi serii. Finałowy boss reprezentuje minimum ostatniej serii; po pokonaniu możesz bez dodatkowego celu zakończyć trening lub dobrowolnie kontynuować powtórzenia, jeśli czujesz się komfortowo. Nie musisz ćwiczyć do upadku.</p>
+ <p class="muted">Program klasycznych pompek: <a href="https://www.100pompek.pl/zasady-programu" target="_blank" rel="noopener">100pompek.pl</a>. Dni treningowe nie są dniami kalendarzowymi. Odpoczywaj przynajmniej dzień między treningami, a po 3. i 6. dniu co najmniej dwa. Po cyklu wybierz poziom ponownie na podstawie aktualnego testu.</p>
+ <p class="muted">Dipsy to oddzielny wariant gry, nie zamiennik programu klasycznych pompek. Pamiętaj, że kamera z przodu nie gwarantuje prawidłowej techniki. Zakończ ćwiczenie, jeśli odczuwasz ból lub nie możesz utrzymać techniki. Obraz analizowany jest lokalnie, model pobierany z internetu.</p>
 </section>
 </main>
 <script type="module">
-import { PoseLandmarker, FilesetResolver, DrawingUtils } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
-const video=document.querySelector("#video"), canvas=document.querySelector("#overlay"), ctx=canvas.getContext("2d");
-const startBtn=document.querySelector("#start"), resetBtn=document.querySelector("#reset"), statusEl=document.querySelector("#status"), hint=document.querySelector("#cameraHint");
-const repsEl=document.querySelector("#reps"), dmgEl=document.querySelector("#damage"), angleEl=document.querySelector("#angle"), hpText=document.querySelector("#hpText"), hpFill=document.querySelector("#hpFill"), exercise=document.querySelector("#exercise");
-let landmarker=null, stream=null, running=false, lastVideoTime=-1, reps=0, damage=0, hp=100, phase="up", lastRepAt=0, angles=[];
-const modelUrl="https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
-function setStatus(t){statusEl.textContent=t;hint.textContent=t}
+const PLANS=[
+ [[2,3,2,2,3],[3,4,2,3,4],[4,5,4,4,5],[5,6,4,4,6],[5,6,4,4,7],[5,7,5,5,7]],
+ [[5,6,4,4,5],[6,7,6,6,7],[8,10,7,7,10],[9,11,8,8,11],[10,12,9,9,13],[12,13,10,10,15]],
+ [[8,9,7,7,8],[9,10,8,8,10],[11,13,9,9,13],[12,14,10,10,15],[13,15,11,11,17],[14,16,13,13,19]],
+ [[12,17,13,13,17],[14,19,14,14,19],[16,21,15,15,21],[18,22,16,16,21],[20,25,20,20,23],[23,28,22,22,25]],
+ [[14,18,14,14,20],[20,25,15,15,23],[20,27,18,18,25],[21,25,21,21,27],[25,29,25,25,30],[29,33,29,29,33]]
+];
+const ENEMIES=["Popielaty strażnik","Rycerz bez twarzy","Widmo krypty","Żelazny revenant","Władca popiołów"];
+const $=id=>document.getElementById(id);
+const exercise=$("exercise"),level=$("level"),day=$("day"),video=$("video"),canvas=$("overlay"),ctx=canvas.getContext("2d");
+const KEY="ironbound-campaign-v2";
+let db={sessions:{},selection:{exercise:"pushup",level:0,day:0}};
+try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved?.sessions&&saved?.selection)db=saved}catch{}
+let state, running=false, loading=false, stream=null, landmarker=null, PoseLandmarker, DrawingUtils, lastVideoTime=-1, phase="wait",lastRepAt=0, wakeLock=null, loopId=0, wakePending=false;
+const plan=()=>PLANS[+level.value][+day.value];
+const dmg=()=>exercise.value==="dip"?2:1;
+const key=()=>[exercise.value,level.value,day.value].join(":");
+const blank=()=>({round:0,reps:[0,0,0,0,0],restUntil:0,done:false,finishedAt:0});
+function save(){db.sessions[key()]=state;db.selection={exercise:exercise.value,level:+level.value,day:+day.value};try{localStorage.setItem(KEY,JSON.stringify(db))}catch{$("battleNote").textContent="Pamięć lokalna niedostępna — postęp może nie zostać zapisany."}}
+function readState(){state=db.sessions[key()]||blank();phase="wait";lastRepAt=0;save();render()}
+function makeDays(preferred){day.textContent="";for(let i=0;i<6;i++){const o=document.createElement("option");o.value=i;o.textContent="Dzień "+(i+1)+(db.sessions[[exercise.value,level.value,i].join(":")]?.done?" ✓":"");day.append(o)}day.value=String(Math.max(0,Math.min(5,preferred)))}
+function target(i=state.round){return Math.ceil(plan()[i]/dmg())}
+function hp(){return Math.max(0,plan()[state.round]-state.reps[state.round]*dmg())}
+function total(){return state.reps.reduce((a,b)=>a+b,0)}
+function restSeconds(){return [60,90,120][+day.value%3]}
+function cells(container,progress){container.replaceChildren();plan().forEach((n,i)=>{const box=document.createElement("div");if(progress){if(state.done||i<state.round||(i===state.round&&hp()===0))box.className="done";else if(i===state.round)box.className="current"}const title=document.createElement("span");title.textContent=i===4?"Boss":"Seria "+(i+1);const value=document.createElement("b");value.textContent=(i===4?"≥":"")+Math.ceil(n/dmg());box.append(title,value);container.append(box)})}
+function setupNote(){const last=+day.value>0?db.sessions[[exercise.value,level.value,+day.value-1].join(":")]:null;let msg="Przerwa między seriami: "+restSeconds()+" s. "+((+day.value%3===2)?"Po tym dniu: co najmniej 2 dni odpoczynku.":"Po tym dniu: co najmniej 1 dzień odpoczynku.");if(last?.finishedAt){const days=(+day.value%3===0?2:1);const prev=new Date(last.finishedAt);prev.setHours(0,0,0,0);prev.setDate(prev.getDate()+days+1);if(Date.now()<prev.getTime())msg+=" Poprzedni trening ukończony niedawno. Rozważ kolejny od "+prev.toLocaleDateString("pl-PL")+"."}if(state.done)msg+=" Ten dzień został ukończony; wybierz kolejny lub zresetuj dzień.";return msg}
+function render(){
+ const i=state.round,H=plan()[i],left=hp();
+ $("round").textContent="SERIA "+(i+1)+" / 5"+(i===4?" · BOSS":"");
+ $("enemy").textContent=ENEMIES[i];
+ $("modeLabel").textContent=dmg()+" DMG / powt.";
+ $("hpText").textContent=left+" / "+H+" HP";$("hpFill").style.width=(left/H*100)+"%";$("hpBar").setAttribute("aria-valuemax",H);$("hpBar").setAttribute("aria-valuenow",left);
+ $("remaining").textContent=Math.ceil(left/dmg());$("reps").textContent=state.reps[i];$("total").textContent=total();
+ $("progressText").textContent="Dzień "+(+day.value+1)+" · "+(state.done?5:i+(left===0?1:0))+"/5 serii";
+ $("variant").textContent=exercise.value==="dip"?"Tryb alternatywny: każde powtórzenie zadaje 2 DMG, więc potrzeba mniej powtórzeń. Zapis oddzielny od klasycznych pompek.":"Wybierz poziom zgodny ze swoim wynikiem testu, nie z docelowym rekordem.";
+ $("dayNote").textContent=setupNote();
+ cells($("preview"),false);cells($("seriesProgress"),true);
+ $("finish").hidden=!(running&&i===4&&left===0&&!state.done);
+ $("stop").hidden=!running;$("reset").hidden=running||loading;
+ $("start").disabled=loading||state.done;
+ $("battleNote").textContent=i===4?"Boss: minimum serii. Po zwycięstwie zakończ, kiedy chcesz.":"Po pokonaniu przeciwnika rozpoczyna się przerwa.";
+ updateInterlude();
+}
+function updateInterlude(){
+ const show=running&&(state.done||!!state.restUntil);
+ $("interlude").hidden=!show;
+ if(!show)return;
+ if(state.done){$("interTitle").textContent="Wyprawa ukończona";$("timer").textContent=total()+" powt."; $("interText").textContent=(+day.value===5?"Cykl ukończony. Odpocznij i dobierz kolejny poziom po nowym teście.":"Pokonano 5 przeciwników. Odpocznij przed następnym dniem treningowym.");$("continueBtn").textContent="Wróć do kampanii";$("continueBtn").disabled=false;return}
+ const secs=Math.max(0,Math.ceil((state.restUntil-Date.now())/1000));$("interTitle").textContent=ENEMIES[state.round]+" pokonany";
+ $("timer").textContent=String(Math.floor(secs/60)).padStart(2,"0")+":"+String(secs%60).padStart(2,"0");
+ $("interText").textContent=secs?"Odpoczynek · następny: "+ENEMIES[state.round+1]:"Możesz odpoczywać dalej lub rozpocząć kolejne starcie.";
+ $("continueBtn").textContent="Następny przeciwnik";$("continueBtn").disabled=secs>0;
+}
+function advance(){if(state.done){stopCamera();return}if(!state.restUntil||Date.now()<state.restUntil)return;state.round++;state.restUntil=0;phase="wait";lastRepAt=0;save();render();status("Gotowy na kolejne starcie. Zacznij w pozycji górnej.")}
+function hit(){
+ if(!running||state.done||state.restUntil)return;
+ const previous=hp();state.reps[state.round]++;
+ if(hp()===0&&previous>0&&state.round<4){state.restUntil=Date.now()+restSeconds()*1000;phase="wait";status("Przeciwnik pokonany!")}
+ else if(hp()===0&&state.round===4){status("Boss pokonany! Możesz zakończyć trening.")}
+ else status("Trafienie! +"+dmg()+" DMG");
+ save();render();
+}
+function finishDay(){if(state.round!==4||hp()>0||state.done)return;state.done=true;state.finishedAt=Date.now();save();makeDays(+day.value);render()}
+function status(t){$("cameraHint").textContent=t}
 function angle(a,b,c){const ab=[a.x-b.x,a.y-b.y],cb=[c.x-b.x,c.y-b.y];const dot=ab[0]*cb[0]+ab[1]*cb[1];const mag=Math.hypot(...ab)*Math.hypot(...cb);return Math.acos(Math.max(-1,Math.min(1,dot/(mag||1))))*180/Math.PI}
-function updateUI(){
- repsEl.textContent=reps;dmgEl.textContent=damage;hpText.textContent=`${hp} / 100 HP`;hpFill.style.width=`${hp}%`;
-}
-function reset(){reps=0;damage=0;hp=100;phase="up";lastRepAt=0;angles=[];angleEl.textContent="—";updateUI();setStatus("Walka zresetowana. Wykonaj pełny ruch.");}
-resetBtn.addEventListener("click",reset);
-exercise.addEventListener("change",()=>{phase="up";angles=[];setStatus("Zmieniono ćwiczenie. Wykonaj ruch powoli.");});
-async function init(){
- setStatus("Ładowanie modelu wykrywania sylwetki…");
- const vision=await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
- landmarker=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:modelUrl},runningMode:"VIDEO",numPoses:1});
-}
-function visible(p){return p && p.visibility!==undefined ? p.visibility>0.45 : !!p}
+function visible(p){return p&&p.visibility!==undefined?p.visibility>0.45:!!p}
 function processPose(result){
  ctx.clearRect(0,0,canvas.width,canvas.height);
- if(!result.landmarks?.length){setStatus("Nie widzę sylwetki. Odsuń się lub popraw oświetlenie.");return}
- const p=result.landmarks[0], draw=new DrawingUtils(ctx);
+ if(!result.landmarks?.length){phase="wait";if(!state.restUntil&&!state.done)status("Nie widzę sylwetki. Popraw kadr lub światło.");return}
+ const p=result.landmarks[0],draw=new DrawingUtils(ctx);
  draw.drawConnectors(p,PoseLandmarker.POSE_CONNECTIONS,{color:"#b98a53",lineWidth:3});
  draw.drawLandmarks(p,{color:"#f3d49a",lineWidth:1,radius:4});
- const ids=[11,12,13,14,15,16];
- if(!ids.every(i=>visible(p[i]))){setStatus("Widzę sylwetkę, ale nie wszystkie punkty rąk. Ustaw się całkowicie w kadrze.");return}
- const left=angle(p[11],p[13],p[15]), right=angle(p[12],p[14],p[16]);
- const a=(left+right)/2;
- angleEl.textContent=`${Math.round(a)}°`;
- const now=performance.now();
- // Wstępne progi do testów; będą kalibrowane na rzeczywistym ustawieniu kamery.
- if(a<105 && phase==="up"){phase="down";setStatus("Dolna faza ruchu wykryta…");}
- if(a>155 && phase==="down" && now-lastRepAt>650){
-   phase="up";lastRepAt=now;reps++;
-   const dmg=exercise.value==="dip"?2:1;damage+=dmg;hp=Math.max(0,hp-dmg);updateUI();
-   setStatus(hp===0?"BOSS POKONANY! Próba zakończona.":"Trafienie! +"+dmg+" DMG");
- }
- if(phase==="up" && a>105)setStatus("Pozycja górna — rozpocznij opuszczanie.");
+ if(state.restUntil||state.done)return;
+ if(![11,12,13,14,15,16].every(i=>visible(p[i]))){phase="wait";status("Pokaż barki, łokcie i nadgarstki.");return}
+ const a=(angle(p[11],p[13],p[15])+angle(p[12],p[14],p[16]))/2;
+ $("angle").textContent=Math.round(a)+"°";const now=performance.now();
+ // Zachowane progi kątowe z działającego prototypu.
+ if(phase==="wait"){if(a>155){phase="up";status("Pozycja górna — gotowy.")}return}
+ if(a<105&&phase==="up"){phase="down";status("Dolna faza — wróć do góry.")}
+ if(a>155&&phase==="down"&&now-lastRepAt>650){phase="up";lastRepAt=now;hit()}
 }
-function loop(){
- if(!running)return;
- if(video.currentTime!==lastVideoTime){
-  lastVideoTime=video.currentTime;
-  const w=video.videoWidth,h=video.videoHeight;
-  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
-  const result=landmarker.detectForVideo(video,performance.now());
-  processPose(result);
- }
- requestAnimationFrame(loop);
+async function requestWake(){if(!running||wakeLock||wakePending||!navigator.wakeLock)return;wakePending=true;try{const lock=await navigator.wakeLock.request("screen");if(!running){await lock.release();return}wakeLock=lock;lock.addEventListener("release",()=>{if(wakeLock===lock)wakeLock=null})}catch{}finally{wakePending=false}}
+async function init(){
+ if(landmarker)return;
+ const mod=await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14");
+ PoseLandmarker=mod.PoseLandmarker;DrawingUtils=mod.DrawingUtils;
+ const vision=await mod.FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+ landmarker=await PoseLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task"},runningMode:"VIDEO",numPoses:1});
 }
-startBtn.addEventListener("click",async()=>{
- startBtn.disabled=true;
- try{
-  if(!landmarker)await init();
-  stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:"user",width:{ideal:1280},height:{ideal:720}}});
-  video.srcObject=stream;await video.play();running=true;resetBtn.disabled=false;startBtn.textContent="Kamera aktywna";setStatus("Kamera działa. Ustaw całe ciało w kadrze.");loop();
- }catch(e){console.error(e);setStatus("Nie udało się uruchomić kamery: "+(e.message||e));startBtn.disabled=false;}
-});
-window.addEventListener("beforeunload",()=>{stream?.getTracks().forEach(t=>t.stop())});
-</script>
-</body></html>
+function loop(){if(!running)return;try{if(video.readyState>=2&&video.currentTime!==lastVideoTime){lastVideoTime=video.currentTime;if(canvas.width!==video.videoWidth||canvas.height!==video.videoHeight){canvas.width=video.videoWidth;canvas.height=video.videoHeight}processPose(landmarker.detectForVideo(video,performance.now()))}}catch(e){stopCamera();$("setupStatus").textContent="Błąd wykrywania sylwetki: "+(e.message||e);return}loopId=requestAnimationFrame(loop)}
+async function startCamera(){
+ if(running||loading||state.done)return;loading=true;render();[exercise,level,day].forEach(e=>e.disabled=true);$("setupStatus").textContent="Ładowanie wykrywania sylwetki…";
+ try{if(!navigator.mediaDevices?.getUserMedia)throw Error("Kamera wymaga HTTPS i obsługiwanej przeglądarki.");await init();stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:"user",width:{ideal:1280},height:{ideal:720}}});video.srcObject=stream;await video.play();running=true;phase="wait";lastVideoTime=-1;lastRepAt=0;document.body.classList.add("live");window.scrollTo(0,0);status("Kamera działa — zacznij w pozycji górnej.");$("setupStatus").textContent="";requestWake();loop()}
+ catch(e){stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;$("setupStatus").textContent="Nie udało się uruchomić kamery: "+(e.message||e);[exercise,level,day].forEach(el=>el.disabled=false)}
+ finally{loading=false;render()}
+}
+function stopCamera(){running=false;cancelAnimationFrame(loopId);stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;ctx.clearRect(0,0,canvas.width,canvas.height);if(wakeLock){const lock=wakeLock;wakeLock=null;lock.release().catch(()=>{})}document.body.classList.remove("live");[exercise,level,day].forEach(e=>e.disabled=false);phase="wait";save();render();status("Kamera wyłączona. Postęp zachowany.");window.scrollTo(0,0)}
+function selectMode(){makeDays(0);readState()}
+exercise.addEventListener("change",selectMode);level.addEventListener("change",selectMode);day.addEventListener("change",readState);
+$("start").addEventListener("click",startCamera);$("continueBtn").addEventListener("click",advance);$("finish").addEventListener("click",finishDay);$("stop").addEventListener("click",stopCamera);
+$("reset").addEventListener("click",()=>{if(confirm("Usunąć postęp tylko tego dnia?")){state=blank();save();makeDays(+day.value);render()}});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")requestWake();else phase="wait"});window.addEventListener("pagehide",()=>{if(running)stopCamera()});
+setInterval(updateInterlude,250);
+exercise.value=db.selection.exercise==="dip"?"dip":"pushup";level.value=String(Math.max(0,Math.min(4,Number(db.selection.level)||0)));makeDays(Number(db.selection.day)||0);readState();
+</script></body></html>
